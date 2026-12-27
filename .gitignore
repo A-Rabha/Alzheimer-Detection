@@ -1,0 +1,18 @@
+﻿# Local Python environments and caches
+.venv/
+.venv_*/
+**/.venv/
+**/.venv_*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ADReSSo participant audio and local dataset
+/diagnosis/
+*.wav
+*.mp3
+*.m4a
+
+# Generated participant-level research data and model outputs
+/SpeechProject/data/
+/baseline_acoustic/artifacts/

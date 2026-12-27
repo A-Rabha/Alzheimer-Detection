@@ -1,0 +1,8 @@
+About the dataset - read it
+https://luzs.gitlab.io/adresso-2021/
+https://dementia.talkbank.org/ADReSSo-2021/
+
+baseline paper - read it
+https://www.isca-archive.org/interspeech_2021/luz21_interspeech.pdf
+
+Our Interspeech 2025 paper: https://www.isca-archive.org/interspeech_2025/gogoi25_interspeech.pdf

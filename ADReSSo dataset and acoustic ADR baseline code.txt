@@ -1,0 +1,135 @@
+
+
+The ADReSSo 2021 dataset and the initial acoustic baseline implementation are
+now available in the shared project directory.
+
+For this project, we will focus on two tasks:
+
+1. Alzheimer's dementia (AD) versus cognitively normal control (CN)
+   classification.
+2. Mini-Mental State Examination (MMSE) score estimation.
+
+We will not work on the cognitive-decline/prognosis task described elsewhere
+in the baseline paper.
+
+Dataset information
+-------------------
+The data are under the diagnosis/ directory. They contain enhanced and
+volume-normalised recordings of participants describing the Cookie Theft
+picture. The recordings may include both participant and investigator speech.
+Speaker-segmentation CSV files are also provided, where PAR denotes the
+participant and INV denotes the investigator.
+
+The intended diagnosis dataset contains 166 training subjects and 71 test
+subjects. However, three labelled AD training recordings are missing from our
+local copy:
+
+  adrso024.wav
+  adrso056.wav
+  adrso078.wav
+
+Therefore, our current audio experiments use 163 training subjects: 84 AD and
+79 CN. All 71 test subjects have audio, segmentation, diagnosis labels, and
+MMSE labels.
+
+Please read readme_dataset.txt before working with the data. It explains the
+directory structure, labels, audio formats, segmentation files, task metrics,
+baseline paper, and common sources of data leakage.
+
+Baseline code
+-------------
+The acoustic-only baseline is under:
+
+  baseline_acoustic/
+
+The implementation follows Section 4.1 of the ADReSSo baseline paper and the
+Active Data Representation (ADR) method from its reference [12]. It performs:
+
+  - extraction of 88-dimensional eGeMAPS features over non-overlapping
+    100 ms windows;
+  - self-organising-map clustering of frame-level acoustic features;
+  - creation of one fixed-length ADR vector per subject;
+  - leave-one-subject-out cross-validation on the training set;
+  - final evaluation on the test set.
+
+The implemented classifiers are:
+
+  - Decision Tree (DT), with leaf size selected from 1 through 20;
+  - linear Support Vector Machine (SVM), with C selected from 0.1 through 1.0.
+
+The implemented MMSE regressors are:
+
+  - Decision Tree/CART with leaf size 20;
+  - RBF Support Vector Regression with C = 0.1;
+  - Random Forest regression;
+  - Gaussian Process regression with a squared-exponential kernel.
+
+No transcripts, linguistic features, demographic variables, segmentation
+labels, or true clinical targets are used as model inputs in this baseline.
+
+Important files
+---------------
+  readme_dataset.txt
+      Detailed dataset and paper notes.
+
+  baseline_acoustic/README.md
+      Full implementation details, results, limitations, and instructions.
+
+  baseline_acoustic/extract_features.py
+      Creates the dataset manifest and cached 100 ms eGeMAPS features.
+
+  baseline_acoustic/acoustic_adr.py
+      Implements SOM fitting and ADR construction.
+
+  baseline_acoustic/run_experiment.py
+      Performs model selection, training, testing, and paper comparison.
+
+  baseline_acoustic/artifacts/results/results.json
+      Complete run configuration and evaluation results.
+
+  baseline_acoustic/artifacts/results/cv_search.csv
+      All training cross-validation results.
+
+  baseline_acoustic/artifacts/results/test_predictions.csv
+      Subject-level final test predictions.
+
+  baseline_acoustic/artifacts/results/paper_comparison.csv
+      Direct comparison with the acoustic results reported in the paper.
+
+Running the baseline
+--------------------
+From the ADReSSo21 dataset root, run:
+
+  python3 -m venv --system-site-packages .venv
+  .venv/bin/python -m pip install -r baseline_acoustic/requirements.txt
+  .venv/bin/python baseline_acoustic/extract_features.py --workers 4
+  .venv/bin/python baseline_acoustic/run_experiment.py --jobs 4
+  .venv/bin/python -m pytest -q baseline_acoustic/tests
+
+Feature and ADR caches are reused on later runs, so they do not need to be
+regenerated unless the preprocessing settings change.
+
+Current test results
+--------------------
+  Model                 Our result       Paper acoustic result
+  DT classification     64.79% accuracy  60.56% accuracy
+  SVM classification    64.79% accuracy  64.79% accuracy
+  DT MMSE                7.532 RMSE       6.47 RMSE
+  SVR MMSE               6.654 RMSE       6.09 RMSE
+  RF MMSE                6.631 RMSE       8.18 RMSE
+  GP MMSE                6.248 RMSE       6.81 RMSE
+
+The SVM test accuracy matches the reported value, but the overall experiment
+is not an exact numerical reproduction. The missing training recordings and
+several unreported implementation details in the paper—including the precise
+SOM training procedure, random seed, stereo handling, Random Forest settings,
+and Gaussian Process defaults—affect the results. Our choices are recorded in
+the code and results files so that our experiments remain reproducible.
+
+
+The test labels have already been used for this fixed baseline evaluation.
+
+
+Please begin by reading both README files and confirming that you can run the
+tests before changing the pipeline. 
+
